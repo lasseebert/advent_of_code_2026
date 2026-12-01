@@ -22,8 +22,7 @@ defmodule Advent.Day01 do
   defp solve(input, sort_order) do
     input
     |> parse()
-    |> Enum.group_by(& &1)
-    |> Enum.map(fn {id, list} -> {id, length(list)} end)
+    |> Enum.frequencies()
     |> Enum.sort_by(fn {_id, count} -> count end, sort_order)
     |> Enum.take(3)
     |> Enum.map(fn {id, _count} -> id end)
