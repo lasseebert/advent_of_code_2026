@@ -3,15 +3,14 @@ defmodule Advent.Day02 do
   Day 02
   """
 
-  @route [:red, :orange, :yellow, :green, :blue, :violet]
-  @route_length length(@route)
-
   @doc """
   Part 1
   """
   @spec part_1(String.t()) :: integer
   def part_1(input) do
-    input |> parse() |> measure_distance(:red)
+    input
+    |> parse()
+    |> route_distance(:red)
   end
 
   @doc """
@@ -21,36 +20,30 @@ defmodule Advent.Day02 do
   def part_2(input) do
     input
     |> parse()
-    |> Enum.sort_by(fn color ->
-      case color do
-        :red -> 0
-        :violet -> 1
-        :blue -> 2
-        :green -> 3
-        :yellow -> 4
-        :orange -> 5
-      end
-    end)
-    |> measure_distance(:red)
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {color, _count} -> distance(:red, color) end, :desc)
+    |> Enum.flat_map(fn {color, count} -> List.duplicate(color, count) end)
+    |> route_distance(:red)
   end
 
-  defp measure_distance([], _position), do: 0
-  defp measure_distance([instruction | rest], position) do
-    {distance, new_position} = move(instruction, position)
-    distance + measure_distance(rest, new_position)
+  defp route_distance([], _position), do: 0
+
+  defp route_distance([instruction | rest], position) do
+    distance(position, instruction) + route_distance(rest, instruction)
   end
 
-  defp move(instruction, position) do
-    @route
-    |> Stream.cycle()
-    |> Stream.drop_while(&(&1 != position))
-    |> Stream.with_index()
-    |> Enum.find(fn {color, _index} -> color == instruction end)
-    |> case do
-      {color, 0} -> {@route_length, color}
-      {color, index} -> {index, color}
-    end
+  defp distance(same, same), do: 6
+
+  defp distance(from, to) do
+    (index(to) - index(from) + 6) |> rem(6)
   end
+
+  defp index(:red), do: 0
+  defp index(:orange), do: 1
+  defp index(:yellow), do: 2
+  defp index(:green), do: 3
+  defp index(:blue), do: 4
+  defp index(:violet), do: 5
 
   defp parse(input) do
     input
