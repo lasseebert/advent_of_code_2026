@@ -10,7 +10,7 @@ defmodule Advent.Day02 do
   def part_1(input) do
     input
     |> parse()
-    |> route_distance(:red)
+    |> route_distance()
   end
 
   @doc """
@@ -21,29 +21,21 @@ defmodule Advent.Day02 do
     input
     |> parse()
     |> Enum.frequencies()
-    |> Enum.sort_by(fn {color, _count} -> distance(:red, color) end, :desc)
+    |> Enum.sort_by(fn {color, _count} -> distance(color) end, :desc)
     |> Enum.flat_map(fn {color, count} -> List.duplicate(color, count) end)
-    |> route_distance(:red)
+    |> route_distance()
   end
 
-  defp route_distance([], _position), do: 0
-
-  defp route_distance([instruction | rest], position) do
-    distance(position, instruction) + route_distance(rest, instruction)
+  defp route_distance(colors) do
+    colors
+    |> Enum.reduce({0, 0}, fn color, {pos, dist} -> {color, dist + distance(pos, color)} end)
+    |> elem(1)
   end
+
+  defp distance(to), do: distance(0, to)
 
   defp distance(same, same), do: 6
-
-  defp distance(from, to) do
-    (index(to) - index(from) + 6) |> rem(6)
-  end
-
-  defp index(:red), do: 0
-  defp index(:orange), do: 1
-  defp index(:yellow), do: 2
-  defp index(:green), do: 3
-  defp index(:blue), do: 4
-  defp index(:violet), do: 5
+  defp distance(from, to), do: rem(to - from + 6, 6)
 
   defp parse(input) do
     input
@@ -52,10 +44,11 @@ defmodule Advent.Day02 do
     |> Enum.map(&parse_color/1)
   end
 
-  defp parse_color("r"), do: :red
-  defp parse_color("o"), do: :orange
-  defp parse_color("y"), do: :yellow
-  defp parse_color("g"), do: :green
-  defp parse_color("b"), do: :blue
-  defp parse_color("v"), do: :violet
+  # Use numbers as colors for easy distance calculation
+  defp parse_color("r"), do: 0
+  defp parse_color("o"), do: 1
+  defp parse_color("y"), do: 2
+  defp parse_color("g"), do: 3
+  defp parse_color("b"), do: 4
+  defp parse_color("v"), do: 5
 end
