@@ -11,9 +11,27 @@ defmodule Advent.Day02 do
   """
   @spec part_1(String.t()) :: integer
   def part_1(input) do
-    program = input |> parse()
+    input |> parse() |> measure_distance(:red)
+  end
 
-    measure_distance(program, :red)
+  @doc """
+  Part 2
+  """
+  @spec part_2(String.t()) :: integer
+  def part_2(input) do
+    input
+    |> parse()
+    |> Enum.sort_by(fn color ->
+      case color do
+        :red -> 0
+        :violet -> 1
+        :blue -> 2
+        :green -> 3
+        :yellow -> 4
+        :orange -> 5
+      end
+    end)
+    |> measure_distance(:red)
   end
 
   defp measure_distance([], _position), do: 0
@@ -32,17 +50,6 @@ defmodule Advent.Day02 do
       {color, 0} -> {@route_length, color}
       {color, index} -> {index, color}
     end
-  end
-
-  @doc """
-  Part 2
-  """
-  @spec part_2(String.t()) :: integer
-  def part_2(input) do
-    input
-    |> parse()
-
-    0
   end
 
   defp parse(input) do

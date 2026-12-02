@@ -8,6 +8,11 @@ defmodule Advent.Day02Test do
   @example_input_3 "vbgyor"
   @example_input_4 "vvvvvv"
 
+  @example_input_5 "rrbbyy"
+  @example_input_6 "vrvbvg"
+  @example_input_7 "groovyyoyo"
+  @example_input_8 "roygbvroygbvroygbv"
+
   @puzzle_input File.read!("puzzle_inputs/day_02.txt")
 
   describe "part 1" do
@@ -34,15 +39,25 @@ defmodule Advent.Day02Test do
   end
 
   describe "part 2" do
-    @tag :skip
-    test "example" do
-      assert Day02.part_2(@example_input_1) == 0
+    test "example 5" do
+      assert Day02.part_2(@example_input_5) == 32
     end
 
-    @tag :skip
+    test "example 6" do
+      assert Day02.part_2(@example_input_6) == 33
+    end
+
+    test "example 7" do
+      assert Day02.part_2(@example_input_7) == 55
+    end
+
+    test "example 8" do
+      assert Day02.part_2(@example_input_8) == 103
+    end
+
     @tag :puzzle_input
     test "puzzle input" do
-      assert Day02.part_2(@puzzle_input) == 0
+      assert Day02.part_2(@puzzle_input) == 5623
     end
   end
 end
