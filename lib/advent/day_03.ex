@@ -69,7 +69,13 @@ defmodule Advent.Day03 do
       # degrees, and the lower right is applying both previous vectors.
       #
       # Note that this could be optimized by combining x and y for a maximum search space.
-      for delta_x <- 1..(max_x - x), delta_y <- 0..(max_y - y) do
+
+      max_delta_x = max_x - x
+      max_delta_y = max_y - y
+
+      for delta_x <- 1..max_delta_x,
+          delta_y <- 0..max_delta_y,
+          x - delta_y >= 0 and x + delta_x <= max_x and y + delta_x + delta_y <= max_y do
         [
           {x + delta_x, y + delta_y},
           {x - delta_y, y + delta_x},
