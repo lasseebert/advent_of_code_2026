@@ -67,9 +67,6 @@ defmodule Advent.Day03 do
     else
       # The delta is to the top-right corner. The lower left is rotated 90
       # degrees, and the lower right is applying both previous vectors.
-      #
-      # Note that this could be optimized by combining x and y for a maximum search space.
-
       max_delta_x = max_x - x
       max_delta_y = max_y - y
 
