@@ -84,6 +84,78 @@ defmodule Advent.Day03Test do
   #####
   """
 
+  @example_input_11 """
+  #...#
+  .....
+  .....
+  .....
+  #...#
+  """
+
+  @example_input_12 """
+  .#...
+  ....#
+  .....
+  #....
+  ...#.
+  """
+
+  @example_input_13 """
+  ..#..
+  .....
+  #...#
+  .....
+  ..#..
+  """
+
+  @example_input_14 """
+  ....#..
+  .......
+  #......
+  .......
+  ......#
+  .......
+  ..#....
+  """
+
+  @example_input_15 """
+  #..#..#
+  .......
+  .......
+  #..#..#
+  .......
+  .......
+  #..#..#
+  """
+
+  @example_input_16 """
+  ..#....
+  ....#..
+  .#....#
+  ...#...
+  #....#.
+  ..#....
+  ....#..
+  """
+
+  @example_input_17 """
+  #.###
+  .##.#
+  ##.##
+  .#.#.
+  .##.#
+  """
+
+  @example_input_18 """
+  #######
+  #######
+  #######
+  #######
+  #######
+  #######
+  #######
+  """
+
   @puzzle_input File.read!("puzzle_inputs/day_03.txt")
 
   describe "part 1" do
@@ -134,15 +206,41 @@ defmodule Advent.Day03Test do
   end
 
   describe "part 2" do
-    @tag :skip
-    test "example" do
-      assert Day03.part_2(@example_input_1) == 0
+    test "example 11" do
+      assert Day03.part_2(@example_input_11) == 1
     end
 
-    @tag :skip
+    test "example 12" do
+      assert Day03.part_2(@example_input_12) == 1
+    end
+
+    test "example 13" do
+      assert Day03.part_2(@example_input_13) == 1
+    end
+
+    test "example 14" do
+      assert Day03.part_2(@example_input_14) == 1
+    end
+
+    test "example 15" do
+      assert Day03.part_2(@example_input_15) == 6
+    end
+
+    test "example 16" do
+      assert Day03.part_2(@example_input_16) == 6
+    end
+
+    test "example 17" do
+      assert Day03.part_2(@example_input_17) == 5
+    end
+
+    test "example 18" do
+      assert Day03.part_2(@example_input_18) == 196
+    end
+
     @tag :puzzle_input
     test "puzzle input" do
-      assert Day03.part_2(@puzzle_input) == 0
+      assert Day03.part_2(@puzzle_input) == 1594
     end
   end
 end
