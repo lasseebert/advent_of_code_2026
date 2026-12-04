@@ -28,15 +28,28 @@ defmodule Advent.Day04 do
   defp find_min_pattern_length(broken_barcode) do
     length = length(broken_barcode)
 
+    # Try all lengths from 1 to the length of the barcode.
+    #
+    # For each length we re-arrange the barcode into chunks of that length.
+    #
+    # E.g. for rgvrgvrgvr and length 3 we re-arrange to
+    #
+    #   rrrr
+    #   ggg
+    #   vvv
+    #
+    # Which is still the same barcode, just read vertically instead of horizontally.
+    #
+    # Then we check if each row contains only one color. Unknowns act as jokers and can be ignored.
     1..length
     |> Enum.find(fn pattern_length ->
       broken_barcode
-      |> Enum.chunk_every(pattern_length, pattern_length, Stream.cycle([:unknown]))
-      |> Enum.zip()
+      |> Stream.chunk_every(pattern_length, pattern_length, Stream.cycle([:unknown]))
+      |> Stream.zip()
       |> Enum.all?(fn chunk ->
         chunk
         |> Tuple.to_list()
-        |> Enum.reject(&(&1 == :unknown))
+        |> Stream.reject(&(&1 == :unknown))
         |> Enum.uniq()
         |> length() <= 1
       end)
