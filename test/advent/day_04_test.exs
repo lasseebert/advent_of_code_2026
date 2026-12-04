@@ -3,7 +3,7 @@ defmodule Advent.Day04Test do
 
   alias Advent.Day04
 
-  @example_input """
+  @example_input_part_1 """
   rgbrgbrgbr
   ?rv
   o??v???y
@@ -12,11 +12,28 @@ defmodule Advent.Day04Test do
   ???
   """
 
+  @example_input_part_2 """
+  rro??
+  ?g
+  ?g???
+  ??r?????
+  ??g?
+  ??
+  yy?v?o
+  ???v
+  b?g??
+  ?y??v?or
+  ????r?o
+  ??
+  ?????
+  ?r??v?r
+  """
+
   @puzzle_input File.read!("puzzle_inputs/day_04.txt")
 
   describe "part 1" do
     test "example" do
-      assert Day04.part_1(@example_input) == 16
+      assert Day04.part_1(@example_input_part_1) == 16
     end
 
     @tag :puzzle_input
@@ -26,15 +43,13 @@ defmodule Advent.Day04Test do
   end
 
   describe "part 2" do
-    @tag :skip
     test "example" do
-      assert Day04.part_2(@example_input) == 0
+      assert Day04.part_2(@example_input_part_2) == 16
     end
 
-    @tag :skip
     @tag :puzzle_input
     test "puzzle input" do
-      assert Day04.part_2(@puzzle_input) == 0
+      assert Day04.part_2(@puzzle_input) == 1687
     end
   end
 end

@@ -14,6 +14,17 @@ defmodule Advent.Day04 do
     |> Enum.sum()
   end
 
+  @doc """
+  Part 2
+  """
+  @spec part_2(String.t()) :: integer
+  def part_2(input) do
+    input
+    |> parse()
+    |> List.flatten()
+    |> find_min_pattern_length()
+  end
+
   defp find_min_pattern_length(broken_barcode) do
     length = length(broken_barcode)
 
@@ -30,17 +41,6 @@ defmodule Advent.Day04 do
         |> length() <= 1
       end)
     end)
-  end
-
-  @doc """
-  Part 2
-  """
-  @spec part_2(String.t()) :: integer
-  def part_2(input) do
-    input
-    |> parse()
-
-    0
   end
 
   defp parse(input) do
