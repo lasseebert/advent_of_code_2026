@@ -1,0 +1,66 @@
+defmodule Advent.Day04 do
+  @moduledoc """
+  Day 04
+  """
+
+  @doc """
+  Part 1
+  """
+  @spec part_1(String.t()) :: integer
+  def part_1(input) do
+    input
+    |> parse()
+    |> Enum.map(&find_min_pattern_length/1)
+    |> Enum.sum()
+  end
+
+  defp find_min_pattern_length(broken_barcode) do
+    length = length(broken_barcode)
+
+    1..length
+    |> Enum.find(fn pattern_length ->
+      broken_barcode
+      |> Enum.chunk_every(pattern_length, pattern_length, Stream.cycle([:unknown]))
+      |> Enum.zip()
+      |> Enum.all?(fn chunk ->
+        chunk
+        |> Tuple.to_list()
+        |> Enum.reject(&(&1 == :unknown))
+        |> Enum.uniq()
+        |> length() <= 1
+      end)
+    end)
+  end
+
+  @doc """
+  Part 2
+  """
+  @spec part_2(String.t()) :: integer
+  def part_2(input) do
+    input
+    |> parse()
+
+    0
+  end
+
+  defp parse(input) do
+    input
+    |> String.trim()
+    |> String.split("\n", trim: true)
+    |> Enum.map(&parse_barcode/1)
+  end
+
+  defp parse_barcode(barcode) do
+    barcode
+    |> String.graphemes()
+    |> Enum.map(&parse_broken_barcode_char/1)
+  end
+
+  defp parse_broken_barcode_char("?"), do: :unknown
+  defp parse_broken_barcode_char("r"), do: :red
+  defp parse_broken_barcode_char("o"), do: :orange
+  defp parse_broken_barcode_char("y"), do: :yellow
+  defp parse_broken_barcode_char("g"), do: :green
+  defp parse_broken_barcode_char("b"), do: :blue
+  defp parse_broken_barcode_char("v"), do: :violet
+end
