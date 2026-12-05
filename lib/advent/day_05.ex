@@ -14,6 +14,17 @@ defmodule Advent.Day05 do
     |> Enum.sum()
   end
 
+  @doc """
+  Part 2
+  """
+  @spec part_2(String.t()) :: integer
+  def part_2(input) do
+    input
+    |> parse()
+    |> find_numbers(:no_limit)
+    |> Enum.sum()
+  end
+
   defp find_numbers(instructions, rounds) do
     seen = MapSet.new([0])
     find_numbers(instructions, rounds, seen, seen)
@@ -30,7 +41,7 @@ defmodule Advent.Day05 do
       |> Enum.flat_map(fn {number, instruction} ->
         new_number = apply_instruction(number, instruction)
 
-        if MapSet.member?(all_numbers, new_number) do
+        if new_number > 9999 or MapSet.member?(all_numbers, new_number) do
           []
         else
           [new_number]
@@ -38,7 +49,17 @@ defmodule Advent.Day05 do
       end)
       |> MapSet.new()
 
-    find_numbers(instructions, rounds_left - 1, MapSet.union(all_numbers, new_numbers), new_numbers)
+    if Enum.any?(new_numbers) do
+      new_rounds_left =
+        case rounds_left do
+          :no_limit -> :no_limit
+          n when n > 0 -> n - 1
+        end
+
+      find_numbers(instructions, new_rounds_left, MapSet.union(all_numbers, new_numbers), new_numbers)
+    else
+      all_numbers
+    end
   end
 
   defp apply_instruction(number, {:number, n}), do: number * 10 + n
@@ -57,17 +78,6 @@ defmodule Advent.Day05 do
 
   defp apply_instruction(number, {:octal}), do: Integer.to_string(number, 8) |> String.to_integer()
   defp apply_instruction(number, {:backspace}), do: div(number, 10)
-
-  @doc """
-  Part 2
-  """
-  @spec part_2(String.t()) :: integer
-  def part_2(input) do
-    input
-    |> parse()
-
-    0
-  end
 
   defp parse(input) do
     input
