@@ -65,8 +65,11 @@ defmodule Advent.Day05 do
   defp apply_instruction(number, {:number, n}), do: number * 10 + n
   defp apply_instruction(number, {:multiply, n}), do: number * n
   defp apply_instruction(number, {:divide, n}), do: div(number, n)
+  defp apply_instruction(number, {:convert, from, to}), do: replace_digit(number, from, to)
+  defp apply_instruction(number, {:octal}), do: Integer.to_string(number, 8) |> String.to_integer()
+  defp apply_instruction(number, {:backspace}), do: div(number, 10)
 
-  defp apply_instruction(number, {:convert, from, to}) do
+  defp replace_digit(number, from, to) do
     number
     |> Integer.to_string()
     |> String.replace(
@@ -75,9 +78,6 @@ defmodule Advent.Day05 do
     )
     |> String.to_integer()
   end
-
-  defp apply_instruction(number, {:octal}), do: Integer.to_string(number, 8) |> String.to_integer()
-  defp apply_instruction(number, {:backspace}), do: div(number, 10)
 
   defp parse(input) do
     input
