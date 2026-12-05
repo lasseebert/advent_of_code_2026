@@ -32,24 +32,22 @@ defmodule Advent.Day05 do
 
   defp find_numbers(_instructions, 0, all_numbers, _new_numbers), do: all_numbers
 
-  defp find_numbers(instructions, rounds_left, all_numbers, new_numbers) do
+  defp find_numbers(instructions, rounds_left, all_numbers, work_list) do
+    # Apply all instructions on all numbers found in the last round
     new_numbers =
-      for number <- new_numbers,
-          instruction <- instructions do
-        {number, instruction}
-      end
-      |> Enum.flat_map(fn {number, instruction} ->
+      for(number <- work_list, instruction <- instructions, do: {number, instruction})
+      |> Enum.reduce(MapSet.new(), fn {number, instruction}, acc ->
         new_number = apply_instruction(number, instruction)
 
         if new_number > 9999 or MapSet.member?(all_numbers, new_number) do
-          []
+          acc
         else
-          [new_number]
+          MapSet.put(acc, new_number)
         end
       end)
-      |> MapSet.new()
 
     if Enum.any?(new_numbers) do
+      # Go to next round
       new_rounds_left =
         case rounds_left do
           :no_limit -> :no_limit
@@ -58,16 +56,53 @@ defmodule Advent.Day05 do
 
       find_numbers(instructions, new_rounds_left, MapSet.union(all_numbers, new_numbers), new_numbers)
     else
+      # No new numbers - terminate
       all_numbers
     end
   end
+
+  defp parse(input) do
+    input
+    |> tokenize()
+    |> parse([])
+  end
+
+  defp tokenize(input), do: tokenize(input, [])
+  defp tokenize("", tokens), do: Enum.reverse(tokens)
+  defp tokenize(<<"[", rest::binary>>, acc), do: tokenize(rest, [:begin | acc])
+  defp tokenize(<<"]", rest::binary>>, acc), do: tokenize(rest, [:end | acc])
+  defp tokenize(<<"*", rest::binary>>, acc), do: tokenize(rest, [:* | acc])
+  defp tokenize(<<"/", rest::binary>>, acc), do: tokenize(rest, [:/ | acc])
+  defp tokenize(<<"->", rest::binary>>, acc), do: tokenize(rest, [:arrow | acc])
+  defp tokenize(<<"oct", rest::binary>>, acc), do: tokenize(rest, [:oct | acc])
+  defp tokenize(<<"bksp", rest::binary>>, acc), do: tokenize(rest, [:bksp | acc])
+
+  # Ignore whitespace
+  defp tokenize(<<c, rest::binary>>, acc) when c in [?\s, ?\n], do: tokenize(rest, acc)
+
+  # Integers
+  defp tokenize(<<c, _::binary>> = input, acc) when c in ?0..?9 do
+    {number, rest} = Integer.parse(input)
+    tokenize(rest, [{:num, number} | acc])
+  end
+
+  defp parse([], instructions), do: Enum.reverse(instructions)
+
+  defp parse([:begin, {:num, n}, :end | input], acc), do: parse(input, [{:number, n} | acc])
+  defp parse([:begin, :/, {:num, n}, :end | input], acc), do: parse(input, [{:divide, n} | acc])
+  defp parse([:begin, :*, {:num, n}, :end | input], acc), do: parse(input, [{:multiply, n} | acc])
+  defp parse([:begin, :oct, :end | input], acc), do: parse(input, [:octal | acc])
+  defp parse([:begin, :bksp, :end | input], acc), do: parse(input, [:backspace | acc])
+
+  defp parse([:begin, {:num, from}, :arrow, {:num, to}, :end | input], acc),
+    do: parse(input, [{:convert, from, to} | acc])
 
   defp apply_instruction(number, {:number, n}), do: number * 10 + n
   defp apply_instruction(number, {:multiply, n}), do: number * n
   defp apply_instruction(number, {:divide, n}), do: div(number, n)
   defp apply_instruction(number, {:convert, from, to}), do: replace_digit(number, from, to)
-  defp apply_instruction(number, {:octal}), do: Integer.to_string(number, 8) |> String.to_integer()
-  defp apply_instruction(number, {:backspace}), do: div(number, 10)
+  defp apply_instruction(number, :octal), do: Integer.to_string(number, 8) |> String.to_integer()
+  defp apply_instruction(number, :backspace), do: div(number, 10)
 
   defp replace_digit(number, from, to) do
     number
@@ -77,40 +112,5 @@ defmodule Advent.Day05 do
       Integer.to_string(to)
     )
     |> String.to_integer()
-  end
-
-  defp parse(input) do
-    input
-    |> String.trim()
-    |> String.split(" ", trim: true)
-    |> Enum.map(&parse_instruction/1)
-  end
-
-  defp parse_instruction(instruction) do
-    instruction =
-      instruction
-      |> String.trim_leading("[")
-      |> String.trim_trailing("]")
-
-    cond do
-      String.match?(instruction, ~r/^\d+$/) ->
-        {:number, String.to_integer(instruction)}
-
-      String.match?(instruction, ~r/^\*\d+$/) ->
-        {:multiply, String.to_integer(String.trim_leading(instruction, "*"))}
-
-      String.match?(instruction, ~r/^\/\d+$/) ->
-        {:divide, String.to_integer(String.trim_leading(instruction, "/"))}
-
-      String.match?(instruction, ~r/^\d+->\d+$/) ->
-        [from, to] = instruction |> String.split("->") |> Enum.map(&String.to_integer/1)
-        {:convert, from, to}
-
-      instruction == "oct" ->
-        {:octal}
-
-      instruction == "bksp" ->
-        {:backspace}
-    end
   end
 end
