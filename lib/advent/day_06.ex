@@ -23,13 +23,65 @@ defmodule Advent.Day06 do
 
   @doc """
   Part 2
+
+  Solution: Build the grid as in part 1, then try all eight orientations until one fits.
   """
-  @spec part_2(String.t()) :: integer
-  def part_2(input) do
+  @spec part_2(String.t(), map(), integer) :: String.t()
+  def part_2(input, fixture, id) do
     input
     |> parse()
+    |> add_reversed_edges()
+    |> build_grid()
+    |> apply_fixture(fixture)
+    |> Enum.find(fn {_pos, node_id} -> node_id == id end)
+    |> elem(0)
+    |> Tuple.to_list()
+    |> Enum.map(&Integer.to_string/1)
+    |> Enum.join(",")
+  end
 
-    0
+  defp apply_fixture(grid, fixture) do
+    for rotation <- 0..3, flip <- [false, true] do
+      {rotation, flip}
+    end
+    |> Enum.find_value(fn {rotation, flip} ->
+      fixed_grid = rotate_grid(grid, rotation)
+      fixed_grid = if flip, do: flip_grid(fixed_grid), else: fixed_grid
+
+      [{fix_id, fix_pos}] = Enum.take(fixture, 1)
+      fixed_grid = align_fix_point(fixed_grid, fix_id, fix_pos)
+
+      if valid_fixture?(fixed_grid, fixture) do
+        fixed_grid
+      end
+    end)
+  end
+
+  defp rotate_grid(grid, 0), do: grid
+
+  defp rotate_grid(grid, rotation) do
+    grid
+    |> Enum.into(%{}, fn {{x, y}, node_id} -> {{-y, x}, node_id} end)
+    |> rotate_grid(rotation - 1)
+  end
+
+  defp flip_grid(grid) do
+    grid
+    |> Enum.into(%{}, fn {{x, y}, node_id} -> {{-x, y}, node_id} end)
+  end
+
+  defp align_fix_point(grid, fix_id, {x, y}) do
+    {fix_x, fix_y} = Enum.find(grid, fn {_pos, node_id} -> node_id == fix_id end) |> elem(0)
+    delta_x = x - fix_x
+    delta_y = y - fix_y
+
+    Enum.into(grid, %{}, fn {{gx, gy}, node_id} -> {{gx + delta_x, gy + delta_y}, node_id} end)
+  end
+
+  defp valid_fixture?(grid, fixture) do
+    Enum.all?(fixture, fn {node_id, pos} ->
+      Map.get(grid, pos) == node_id
+    end)
   end
 
   defp add_reversed_edges(map) do
@@ -65,6 +117,7 @@ defmodule Advent.Day06 do
         0 -> Map.fetch!(grid, {x, y - 1})
         x -> Map.fetch!(grid, {x - 1, y})
       end
+
     next_node =
       map
       |> Map.fetch!(last_node)

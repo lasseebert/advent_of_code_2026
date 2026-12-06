@@ -27,15 +27,25 @@ defmodule Advent.Day06Test do
   end
 
   describe "part 2" do
-    @tag :skip
     test "example" do
-      assert Day06.part_2(@example_input) == 0
+      fixture = %{
+        1 => {11, 20},
+        2 => {10, 22},
+        3 => {12, 20}
+      }
+
+      assert Day06.part_2(@example_input, fixture, 7) == "12,22"
     end
 
-    @tag :skip
     @tag :puzzle_input
     test "puzzle input" do
-      assert Day06.part_2(@puzzle_input) == 0
+      fixture = %{
+        1 => {47, 30},
+        2 => {29, 59},
+        3 => {56, 35}
+      }
+
+      assert Day06.part_2(@puzzle_input, fixture, 2026) == "27,45"
     end
   end
 end
