@@ -23,15 +23,13 @@ defmodule Advent.Day08Test do
   end
 
   describe "part 2" do
-    @tag :skip
     test "example" do
-      assert Day08.part_2(@example_input) == 0
+      assert Day08.part_2(@example_input) == "edebcaac"
     end
 
-    @tag :skip
     @tag :puzzle_input
     test "puzzle input" do
-      assert Day08.part_2(@puzzle_input) == 0
+      assert Day08.part_2(@puzzle_input) == "bhffprqvpbhqkfqv"
     end
   end
 end
