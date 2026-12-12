@@ -53,15 +53,17 @@ defmodule Advent.Day09Test do
   end
 
   describe "part 2" do
-    @tag :skip
-    test "example" do
-      assert Day09.part_2(@example_input_1) == 0
+    test "example 1" do
+      assert Day09.part_2(@example_input_1) == 662_985
     end
 
-    @tag :skip
+    test "example 3" do
+      assert Day09.part_2(@example_input_3) == 2_663_193
+    end
+
     @tag :puzzle_input
     test "puzzle input" do
-      assert Day09.part_2(@puzzle_input) == 0
+      assert Day09.part_2(@puzzle_input) == 8_632_973_240
     end
   end
 end
