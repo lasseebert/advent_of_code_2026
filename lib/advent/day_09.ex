@@ -12,7 +12,6 @@ defmodule Advent.Day09 do
       cycle_count: 0
     )
 
-
     def new() do
       %Graph{}
     end
@@ -46,8 +45,8 @@ defmodule Advent.Day09 do
 
     def add_vertex(%Graph{} = graph, id) do
       %Graph{
-        graph | 
-          vertices: MapSet.put(graph.vertices, id),
+        graph
+        | vertices: MapSet.put(graph.vertices, id),
           path_endpoints: Map.put(graph.path_endpoints, id, id)
       }
     end
@@ -87,20 +86,20 @@ defmodule Advent.Day09 do
           else
             {
               graph.cycle_count,
-                graph.path_endpoints
-                |> Map.delete(from)
-                |> Map.delete(to)
-                |> Map.put(endpoint_from, endpoint_to)
-                |> Map.put(endpoint_to, endpoint_from)
+              graph.path_endpoints
+              |> Map.delete(from)
+              |> Map.delete(to)
+              |> Map.put(endpoint_from, endpoint_to)
+              |> Map.put(endpoint_to, endpoint_from)
             }
           end
 
         %Graph{
-          graph |
-            required_edges: required_edges,
+          graph
+          | required_edges: required_edges,
             undecided_edges: undecided_edges,
             path_endpoints: path_endpoints,
-            cycle_count: cycle_count,
+            cycle_count: cycle_count
         }
       end
     end
@@ -147,69 +146,28 @@ defmodule Advent.Day09 do
   """
   @spec part_1(String.t()) :: integer
   def part_1(input) do
-    input
-    |> parse()
-    |> add_missing_traces()
+    map = parse(input)
+
+    map
+    |> copy_map_to_graph(Graph.new())
+    |> propagate_all()
+    |> copy_graph_to_map(map)
     |> calc_print_time()
   end
 
-  defp add_missing_traces(map) do
-    worklist =
-      map
-      |> Enum.filter(fn {_pos, tile} -> tile == @unknown end)
-      |> Enum.map(fn {pos, _tile} -> pos end)
+  @doc """
+  Part 2
+  """
+  @spec part_2(String.t()) :: integer
+  def part_2(input) do
+    map = parse(input)
 
-    add_missing_traces(map, worklist, [])
-  end
-
-  defp add_missing_traces(map, [], []), do: map
-
-  defp add_missing_traces(map, [], next_worklist) do
-    next_worklist =
-      next_worklist
-      |> Enum.uniq()
-      |> Enum.filter(fn pos -> Map.get(map, pos) == @unknown end)
-
-    add_missing_traces(map, next_worklist, [])
-  end
-
-  defp add_missing_traces(map, [{x, y} | rest], next_worklist) do
-    {
-      Map.get(map, {x, y - 1}, @blocked) |> elem(2),
-      Map.get(map, {x + 1, y}, @blocked) |> elem(3),
-      Map.get(map, {x, y + 1}, @blocked) |> elem(0),
-      Map.get(map, {x - 1, y}, @blocked) |> elem(1)
-    }
-    |> normalize_tile
-    |> case do
-      @unknown ->
-        add_missing_traces(map, rest, next_worklist)
-
-      tile ->
-        map = Map.put(map, {x, y}, tile)
-
-        next_worklist = [
-          {x, y - 1},
-          {x + 1, y},
-          {x, y + 1},
-          {x - 1, y}
-          | next_worklist
-        ]
-
-        add_missing_traces(map, rest, next_worklist)
-    end
-  end
-
-  defp normalize_tile({a, b, c, d}) do
-    list = [a, b, c, d]
-
-    list
-    |> Enum.frequencies()
-    |> case do
-      %{0 => 2} -> Enum.map(list, fn x -> if x == 0, do: 0, else: 1 end) |> List.to_tuple()
-      %{1 => 2} -> Enum.map(list, fn x -> if x == 1, do: 1, else: 0 end) |> List.to_tuple()
-      _ -> @unknown
-    end
+    map
+    |> copy_map_to_graph(Graph.new())
+    |> propagate_all()
+    |> solve!()
+    |> copy_graph_to_map(map)
+    |> calc_print_time()
   end
 
   defp calc_print_time(map) do
@@ -230,27 +188,13 @@ defmodule Advent.Day09 do
 
   defp position_factor({x, y}), do: 1 + 1000 * x + y
 
-  @doc """
-  Part 2
-  """
-  @spec part_2(String.t()) :: integer
-  def part_2(input) do
-    map = parse(input)
-
-    map
-    |> copy_map_to_graph(Graph.new())
-    |> propagate_all()
-    |> solve!()
-    |> copy_graph_to_map(map)
-    |> debug_print_map()
-    |> calc_print_time()
-  end
-
   defp solve!(graph) do
     {:ok, graph} = solve(graph)
     graph
   end
 
+  # Fill undecided edges to form a Hamiltonian cycle
+  # If that is not possible, return :error
   defp solve(graph) do
     cond do
       Graph.solved?(graph) ->
@@ -261,8 +205,6 @@ defmodule Advent.Day09 do
 
       true ->
         {from, to} = select_undecided_edge(graph)
-
-        IO.inspect({Enum.count(graph.path_endpoints), from, to}, label: "Trying edge")
 
         graph_a = Graph.add_required_edge(graph, from, to)
         graph_b = Graph.delete_edge(graph, from, to)
@@ -287,6 +229,7 @@ defmodule Advent.Day09 do
     graph |> Graph.undecided_edges() |> Enum.min()
   end
 
+  # Fill in all the no-brainer edges
   defp propagate_all(graph) do
     worklist = graph |> Graph.vertices() |> Enum.to_list()
     {:ok, graph} = propagate(graph, worklist, [])
@@ -295,6 +238,7 @@ defmodule Advent.Day09 do
 
   def propagate(graph, [], []), do: {:ok, graph}
   def propagate(graph, [], next_worklist), do: propagate(graph, Enum.uniq(next_worklist), [])
+
   def propagate(graph, [pos | rest], next_worklist) do
     required_edges = Graph.required_edges(graph, pos)
     undecided_edges = Graph.undecided_edges(graph, pos)
@@ -304,9 +248,10 @@ defmodule Advent.Day09 do
         propagate(graph, rest, next_worklist)
 
       {2, _} ->
-        graph = Enum.reduce(undecided_edges, graph, fn other_pos, graph ->
-          Graph.delete_edge(graph, pos, other_pos)
-        end)
+        graph =
+          Enum.reduce(undecided_edges, graph, fn other_pos, graph ->
+            Graph.delete_edge(graph, pos, other_pos)
+          end)
 
         new_work = Enum.to_list(required_edges) ++ Enum.to_list(undecided_edges)
         propagate(graph, rest, new_work ++ next_worklist)
@@ -350,6 +295,7 @@ defmodule Advent.Day09 do
       |> Enum.zip(Tuple.to_list(tile))
       |> Enum.reduce(graph, fn {delta, value}, graph ->
         other_pos = add(pos, delta)
+
         if Graph.has_vertex?(graph, other_pos) do
           case value do
             0 -> graph
@@ -374,6 +320,7 @@ defmodule Advent.Day09 do
         [{0, -1}, {1, 0}, {0, 1}, {-1, 0}]
         |> Enum.map(fn delta ->
           other_pos = add(pos, delta)
+
           cond do
             MapSet.member?(required_edges, other_pos) -> 1
             MapSet.member?(undecided_edges, other_pos) -> nil
@@ -415,33 +362,5 @@ defmodule Advent.Day09 do
         Map.put(acc, {x, y}, tile)
       end)
     end)
-  end
-
-  defp debug_print_map(map) do
-    map
-    |> Enum.map(fn {{x, y}, tile} -> {y, x, tile} end)
-    |> Enum.group_by(fn {y, _x, _tile} -> y end)
-    |> Enum.sort_by(fn {y, _list} -> y end)
-    |> Enum.map(fn {_y, list} ->
-      list
-      |> Enum.sort_by(fn {_y, x, _tile} -> x end)
-      |> Enum.map(fn {_y, _x, tile} ->
-        case tile do
-          @blocked -> "#"
-          @up_right -> "L"
-          @up_down -> "|"
-          @up_left -> "J"
-          @right_down -> "F"
-          @right_left -> "-"
-          @down_left -> "7"
-          _ -> "."
-        end
-      end)
-      |> Enum.join()
-    end)
-    |> Enum.join("\n")
-    |> IO.puts()
-
-    map
   end
 end
